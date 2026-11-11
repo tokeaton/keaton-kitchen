@@ -1,0 +1,20 @@
+{
+  "store": "Giant Eagle Market District · Robinson (Settlers Ridge)",
+  "asOf": "2026-11-10",
+  "weekKey": "2026-11-8",
+  "items": [
+    {"id": "chicken-breast", "protein": "chicken", "label": "Boneless chicken breast", "detail": "Family pack", "price": "$3.99/lb", "was": "$5.99/lb", "match": "chicken breasts?|chicken cutlets?|thin chicken"},
+    {"id": "shrimp", "protein": "seafood", "label": "Raw peeled shrimp", "detail": "26–30 ct or XL", "price": "$12.99/lb", "was": "$14.99/lb", "match": "shrimp"},
+    {"id": "salmon", "protein": "seafood", "label": "Coho salmon portions", "detail": "Sashimi grade, 8 oz", "price": "$4.99 each", "was": "$6.99", "match": "salmon"},
+    {"id": "ahi", "protein": "seafood", "label": "Ahi tuna steaks", "detail": "8 oz", "price": "$4.49 each", "was": "$6.99", "match": "tuna|ahi"},
+    {"id": "tilapia", "protein": "seafood", "label": "Tilapia fillets", "detail": "", "price": "$7.99/lb", "was": "$9.99/lb", "match": "tilapia|white fish"},
+    {"id": "crab", "protein": "seafood", "label": "Blue crab claw meat", "detail": "16 oz", "price": "$11.99", "was": "$14.99", "match": "crab meat|crab"},
+    {"id": "top-round", "protein": "beef", "label": "Certified Angus top round", "detail": "London broil, steak or roast", "price": "$5.99/lb", "was": "~$9/lb", "match": "london broil|top round|round steak|braciole|milanesa"},
+    {"id": "ground-beef", "protein": "beef", "label": "Grass-fed ground beef 95%", "detail": "1 lb", "price": "$6.99", "was": "$9.99", "match": "ground beef"},
+    {"id": "pork-loin", "protein": "pork", "label": "Boneless pork loin chops", "detail": "Value pack", "price": "Buy 1 get 1 free", "was": "$6.99/lb", "match": "pork loin|pork chops?|pork tenderloin|tenderloin"},
+    {"id": "bacon", "protein": "pork", "label": "Hormel Black Label bacon", "detail": "16 oz", "price": "$4.99", "was": "$8.49", "match": "bacon"},
+    {"id": "italian-sausage", "protein": "pork", "label": "Johnsonville Italian sausage", "detail": "Mild or sweet, ground", "price": "$4.79", "was": "$5.79", "match": "italian sausage|sausage"},
+    {"id": "ground-turkey", "protein": "turkey", "label": "Ground turkey 94% lean", "detail": "1 lb", "price": "$5.99", "was": "$7.49", "match": "ground turkey"},
+    {"id": "whole-turkey", "protein": "turkey", "label": "Whole frozen turkey", "detail": "10–26 lb", "price": "95¢/lb", "was": "~$1.90/lb", "match": "whole turkey|turkey breast"}
+  ]
+}
