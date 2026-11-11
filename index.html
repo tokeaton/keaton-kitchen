@@ -328,6 +328,12 @@ details.more .in{padding:0 18px 18px;display:grid;gap:12px;font-size:15px}
 .welcome .err{color:#B4483F;font-size:14px;min-height:20px;margin:6px 0 0}
 .madeit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .who{font-size:12px;color:var(--muted)}
+.sugl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.sugl li{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px}
+.sugl .st{flex:none;width:26px;height:26px;border-radius:999px;display:grid;place-items:center;font-size:13px;background:var(--surface);color:var(--muted)}
+.sugl .st[data-s="added"]{background:#3C9A5F;color:#fff}.sugl .st[data-s="skipped"]{background:var(--line)}
+.sugl .tx{flex:1;min-width:0}.sugl .tx b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addrec{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
 @media (min-width:760px){ .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))} }
 </style>
 
@@ -357,7 +363,7 @@ details.more .in{padding:0 18px 18px;display:grid;gap:12px;font-size:15px}
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
-const APP_VERSION = "20261111082100";
+const APP_VERSION = "20261111114824";
 const SHARE_BASE = location.origin + location.pathname;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -406,7 +412,7 @@ async function sync(opts={}){
 }
 function refreshView(){
   if(!$("#cook").hidden || !$("#fsheet").hidden) return;
-  if(document.activeElement && /^(q|gnew|rnote)$/.test(document.activeElement.id)) return;
+  if(document.activeElement && /^(q|gnew|rnote|snew|wname|wcode)$/.test(document.activeElement.id)) return;
   if(!$("#page").hidden){ const r=RECIPES.find(x=>x.id===S.open); if(r){ const y=$("#page").scrollTop; drawRecipe(r); $("#page").scrollTop=y; } }
   else if(S.tab==="home") renderHome(); else if(S.tab==="groceries") renderGroc();
   updBadge();
@@ -424,7 +430,7 @@ function openWelcome(err){
       <div style="display:flex;gap:10px;margin-top:6px"><button class="btn primary" type="submit" id="wsave">${first?"Join":"Save"}</button>${first?`<button class="btn" type="button" id="wskip">Just browse</button>`:""}</div>
     </form>
     ${first ? "" : CFG.api ? `<p class="hint" style="margin:14px 0 0">${online() ? (syncState==="ok" ? "Synced with the family" + (lastSync?" · "+new Date(lastSync).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):"") : syncState==="wait" ? "Syncing…" : "Can't reach the family list right now — changes are saved on this phone and will sync later.") : "Browsing only — plan, groceries and ratings stay on this phone."}</p>` : `<p class="hint" style="margin:14px 0 0">Family sync isn't switched on yet.</p>`}
-    <p class="hint" style="margin:8px 0 0">Tip: in Safari, tap Share → <b>Add to Home Screen</b> to get the app icon.</p></div>`;
+    <p class="hint" style="margin:8px 0 0">Tip: in Safari or Chrome, tap Share → <b>Add to Home Screen</b> to get the app icon.</p></div>`;
   $("#fsheet").hidden = false;
 }
 async function saveWelcome(){
@@ -704,6 +710,27 @@ function shelf(title, sub, list, moreHash){
     <div class="shelf">${list.slice(0,12).map(r=>card(r)).join("")}</div></section>`;
 }
 function topCuisines(){ const m={}; ready().forEach(r=>{const g=cuisineGroup(r.cuisine); if(g!=="Other") m[g]=(m[g]||0)+1}); return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+function sugs(){ return shAll("sug:").filter(([,v])=>v&&v.url).map(([k,v,x])=>Object.assign({id:k},v,{at:v.at||x.t,who:v.who||x.by})).sort((a,b)=>(b.at||0)-(a.at||0)); }
+function igCode(u){ const m=String(u||"").match(/instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/([A-Za-z0-9_-]{5,})/i); return m?{kind:m[1].toLowerCase()==="p"?"p":"reel",sc:m[2]}:null; }
+function addSection(){
+  const list=sugs().filter(x=>x.status!=="added"||Date.now()-(x.doneAt||x.at||0)<14*864e5).slice(0,6);
+  const line=x=>{ const r=x.recipe&&RECIPES.find(y=>y.id===x.recipe);
+    if(x.status==="added"&&r) return `<span class="st" data-s="added">✓</span><span class="tx"><b>${esc(r.title)}</b><span class="who">Added from ${esc(x.who||"the family")}'s link</span></span><button class="btn" data-open="${esc(r.id)}">Open</button>`;
+    if(x.status==="skipped") return `<span class="st" data-s="skipped">–</span><span class="tx"><b>Couldn't add this one</b><span class="who">${esc(x.note||"No written recipe")} · from ${esc(x.who||"the family")}</span></span><button class="btn" data-sdel="${esc(x.id)}" aria-label="Dismiss">×</button>`;
+    return `<span class="st">…</span><span class="tx"><b>Waiting for the next update</b><span class="who">From ${esc(x.who||"the family")} · ${new Date(x.at||Date.now()).toLocaleDateString([], {month:"short",day:"numeric"})}</span></span><button class="btn" data-sdel="${esc(x.id)}" aria-label="Remove">×</button>`; };
+  return `<section class="sec"><div class="sec-h"><div><h2>Add a recipe</h2><p>Found one on Instagram? Share it to the Recipe Box, or paste the link here. It's added on the next update (Mon, Wed, Fri).</p></div></div>
+    <div class="addrec"><form id="sform" class="gadd" autocomplete="off"><input id="snew" class="field" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste an Instagram link" aria-label="Instagram link"><button class="btn primary" type="submit">Add</button></form>
+    ${list.length?`<ul class="sugl">${list.map(x=>`<li>${line(x)}</li>`).join("")}</ul>`:""}</div></section>`;
+}
+function addSug(){
+  const inp=$("#snew"), v=(inp?.value||"").trim(); if(!v) return inp?.focus();
+  const ig=igCode(v); if(!ig) return toast("That doesn't look like an Instagram post link");
+  if(RECIPES.some(r=>(r.sources||[]).some(s=>s.shortcode===ig.sc))) { inp.value=""; return toast("Already in the Recipe Box"); }
+  if(sugs().some(x=>igCode(x.url)?.sc===ig.sc)) { inp.value=""; return toast("Already waiting to be added"); }
+  if(!me()) return openWelcome();
+  shPut("sug:"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), { url:`https://www.instagram.com/${ig.kind}/${ig.sc}/`, who:me(), at:Date.now(), status:"new", via:"app" });
+  inp.value=""; toast(online()?"Added — it'll show up after the next update":"Saved — join the family so it gets added"); renderHome();
+}
 function renderHome(){
   const favs=ready().filter(r=>avg(r)>=4).sort((a,b)=>avg(b)-avg(a));
   const inColl=c=>ready().filter(r=>(r.collections||[]).includes(c)).sort((a,b)=>(b.savedOrder||0)-(a.savedOrder||0));
@@ -727,6 +754,7 @@ function renderHome(){
     </div>
     ${weekSection()}
     ${adSection()}
+    ${addSection()}
     ${shelf("Family favorites","Rated 4★ and up by the family",favs,"c-family-favorites")}
     ${shelf("Weeknight winners","Fast, reliable, done in under an hour",inColl("Weeknight Winners"),"c-weeknight-winners")}
     ${shelf("Soup season","",inColl("Soup Season"),"c-soup-season")}
@@ -940,6 +968,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button"); if(!t) return;
   if(t.dataset.open) return openRecipe(t.dataset.open);
   if(t.dataset.tab){ if(t.dataset.tab==="browse"&&S.tab!=="browse"){ S.folder="ready"; } return go(t.dataset.tab); }
+  if(t.dataset.sdel!=null){ shPut(t.dataset.sdel,null); return renderHome(); }
   if(t.dataset.gdel!=null){ shPut(t.dataset.gdel,null); saveG(); return renderGroc(); }
   if(t.dataset.planDay!=null){ return addToPlan(+t.dataset.planDay); }
   if(t.dataset.swap!=null){ return swapNight(+t.dataset.swap); }
@@ -973,7 +1002,7 @@ document.addEventListener("click",e=>{
     case "qclear": $("#q").value=""; S.q=""; $("#qclear").hidden=true; return S.tab==="browse"?renderBrowse():null;
   }
 });
-document.addEventListener("submit",e=>{ if(e.target.id==="gform"){ e.preventDefault(); addExtra(); } if(e.target.id==="wform"){ e.preventDefault(); saveWelcome(); } });
+document.addEventListener("submit",e=>{ if(e.target.id==="gform"){ e.preventDefault(); addExtra(); } if(e.target.id==="wform"){ e.preventDefault(); saveWelcome(); } if(e.target.id==="sform"){ e.preventDefault(); addSug(); } });
 function confirmClear(){ try{ return window.confirm("Clear the whole grocery list for everyone?"); }catch{ return true; } }
 document.addEventListener("change",e=>{ if(e.target.dataset.g!=null){ const id=e.target.dataset.g, g=SH[id]; if(!g) return; shPut(id,Object.assign({},g.v,{done:e.target.checked})); e.target.closest("li").classList.toggle("done",e.target.checked); saveG(); const ta=$("#gtext"); if(ta){ const by={}; groc().forEach(x=>{(by[x.from]=by[x.from]||[]).push(x)}); ta.value=Object.entries(by).map(([f,l])=>f+"\n"+l.filter(x=>!x.done).map(x=>(x.q?x.q+" ":"")+x.item).join("\n")).join("\n\n"); } } });
 document.addEventListener("input",e=>{
