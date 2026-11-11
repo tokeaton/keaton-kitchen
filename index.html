@@ -363,7 +363,7 @@ details.more .in{padding:0 18px 18px;display:grid;gap:12px;font-size:15px}
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
-const APP_VERSION = "20261111114824";
+const APP_VERSION = "20261111185633";
 const SHARE_BASE = location.origin + location.pathname;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -718,9 +718,14 @@ function addSection(){
     if(x.status==="added"&&r) return `<span class="st" data-s="added">✓</span><span class="tx"><b>${esc(r.title)}</b><span class="who">Added from ${esc(x.who||"the family")}'s link</span></span><button class="btn" data-open="${esc(r.id)}">Open</button>`;
     if(x.status==="skipped") return `<span class="st" data-s="skipped">–</span><span class="tx"><b>Couldn't add this one</b><span class="who">${esc(x.note||"No written recipe")} · from ${esc(x.who||"the family")}</span></span><button class="btn" data-sdel="${esc(x.id)}" aria-label="Dismiss">×</button>`;
     return `<span class="st">…</span><span class="tx"><b>Waiting for the next update</b><span class="who">From ${esc(x.who||"the family")} · ${new Date(x.at||Date.now()).toLocaleDateString([], {month:"short",day:"numeric"})}</span></span><button class="btn" data-sdel="${esc(x.id)}" aria-label="Remove">×</button>`; };
-  return `<section class="sec"><div class="sec-h"><div><h2>Add a recipe</h2><p>Found one on Instagram? Share it to the Recipe Box, or paste the link here. It's added on the next update (Mon, Wed, Fri).</p></div></div>
-    <div class="addrec"><form id="sform" class="gadd" autocomplete="off"><input id="snew" class="field" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste an Instagram link" aria-label="Instagram link"><button class="btn primary" type="submit">Add</button></form>
+  return `<section class="sec"><div class="sec-h"><div><h2>Add a recipe</h2><p>Found one on Instagram? Add the link here and it joins the box on the next update (Mon, Wed, Fri).</p></div></div>
+    <div class="addrec"><form id="sform" class="gadd" autocomplete="off"><input id="snew" class="field" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste an Instagram link" aria-label="Instagram link"><button class="btn primary" type="submit" id="sadd">Add</button></form><button class="btn primary" type="button" id="spaste" style="width:100%;margin-top:8px">Paste link from Instagram</button><p class="hint" style="margin:8px 0 0">In Instagram: tap Share → <b>Copy link</b>, then come back here and tap the button.</p>
     ${list.length?`<ul class="sugl">${list.map(x=>`<li>${line(x)}</li>`).join("")}</ul>`:""}</div></section>`;
+}
+async function pasteSug(){
+  let v=""; try{ v=await navigator.clipboard.readText(); }catch{}
+  if(!igCode(v)){ $("#snew").focus(); return toast(v?"That isn't an Instagram link — copy it again":"Tap the box and choose Paste"); }
+  $("#snew").value=v; addSug();
 }
 function addSug(){
   const inp=$("#snew"), v=(inp?.value||"").trim(); if(!v) return inp?.focus();
@@ -982,6 +987,7 @@ document.addEventListener("click",e=>{
     case "rsave": return saveRating();
     case "madebtn": return markMade();
     case "mebtn": return openWelcome();
+    case "spaste": return pasteSug();
     case "wskip": $("#fsheet").hidden=true; store.set("kk-skip",1); return;
     case "openf": case "openf2": return openFilters();
     case "weekgroc": { const plan=weekPlan(), today=new Date().getDay(); let n=0; plan.forEach((r,d)=>{ if(d<today) return; (r.ingredients||[]).filter(i=>i.item).forEach(i=>{const dl=itemDeal(i.item); gPut({q:qtyText(i,1),item:i.item,from:`${DAYS[d]} · ${r.title}`,sale:dl?dl.price:null});n++;}); }); saveG(); return toast(`Added ${n} items for the rest of the week`); }
